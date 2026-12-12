@@ -1,16 +1,17 @@
-import { exigirRol } from "@/lib/auth";
+import { exigirRol, LECTURA } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { json } from "@/lib/http";
+import { guardarKpi, leerKpi } from "@/lib/cache-kpi";
 
 // Indicadores para el tablero del supervisor (últimos 7 días).
-// Se guardan 30 s en memoria: el tablero se refresca a menudo y el cálculo recorre toda la semana.
+// Se guardan hasta 30 s en memoria (se invalidan al sincronizar): el tablero se refresca a menudo y el cálculo recorre toda la semana.
 const CACHE_MS = Number(process.env.KPI_CACHE_MS ?? 30_000);
-let cache: { hasta: number; datos: unknown } | null = null;
 
 export async function GET(req: Request) {
-  const s = await exigirRol(req, ["supervisor", "administrador"]);
+  const s = await exigirRol(req, LECTURA);
   if (s instanceof Response) return s;
-  if (cache && Date.now() < cache.hasta) return json(cache.datos);
+  const enCache = leerKpi();
+  if (enCache) return json(enCache);
 
   const [resumen, porPlaga] = await Promise.all([
     query<{ total: string; focos_altos: string; minutos_hasta_sync: string | null }>(
@@ -36,6 +37,6 @@ export async function GET(req: Request) {
     minutosPromedioHastaSincronizar: r.minutos_hasta_sync === null ? null : Number(r.minutos_hasta_sync),
     porPlaga: porPlaga.rows,
   };
-  cache = { hasta: Date.now() + CACHE_MS, datos };
+  guardarKpi(datos, CACHE_MS);
   return json(datos);
 }

@@ -11,7 +11,7 @@ Guía visual de ejecución local: https://valentroses-guia-local.vercel.app
 
 | Parte | Carpeta | Estado |
 | --- | --- | --- |
-| API + portal (Next.js 16, Node.js) | `backend/` | Funciona: login JWT con roles, catálogos, sincronización por lotes, listado, KPI. 21 pruebas de seguridad pasan. |
+| API + portal (Next.js 16, Node.js) | `backend/` | Funciona: login JWT con roles, catálogos, sincronización por lotes, listado, KPI. 23 pruebas de seguridad pasan. Portal web por roles con mapa de focos. |
 | App móvil (Ionic 8 + Angular 20 + Capacitor 7) | `app-ionic/` | Primera versión: login, registro de inspección con GPS, cola sin señal y envío. Compila. |
 | Módulo nativo Kotlin | `app-kotlin/` | Por crear en el sprint 4; contrato de API listo en su README. |
 | Base de datos (PostgreSQL + PostGIS) | `backend/db/`, `docker-compose.yml` | Esquema y datos de prueba (2 bloques, 48 cuadros, 3 plagas). |
@@ -43,11 +43,12 @@ npm install
 npm start
 ```
 
-Usuarios de prueba (solo desarrollo; las claves están en `.env.example`):
+Portal web: http://localhost:3000/login. Usuarios de prueba (solo desarrollo; las claves están en `.env.example` y se cambian con las variables `SEED_*`):
 
 | Rol | Correo | Clave |
 | --- | --- | --- |
 | Administrador | admin@valentroses.local | Admin#2026dev |
+| Gerencia (solo lectura) | gerente@valentroses.local | Gerente#2026dev |
 | Supervisor | supervisor@valentroses.local | Super#2026dev |
 | Monitoreador | monitor@valentroses.local | Monitor#2026dev |
 
@@ -66,12 +67,21 @@ En el emulador, cambia `apiUrl` en `app-ionic/src/environments/environment.ts` a
 
 ```bash
 cd backend
-npm test             # 21 pruebas de seguridad con un PostgreSQL efímero (no necesita Docker)
+npm test             # 23 pruebas de seguridad con un PostgreSQL efímero (no necesita Docker)
 npm run lint
 npm run build && npm run bench   # mide memoria, CPU y latencia; escribe docs/rendimiento.md
 ```
 
 Resultados actuales: [docs/seguridad.md](docs/seguridad.md) y [docs/rendimiento.md](docs/rendimiento.md). En resumen, la API arranca en menos de medio segundo, usa unos 88 MB en reposo y menos de 170 MB bajo carga, y acepta unas 16.000 inspecciones por segundo en lotes de 50.
+
+## Roles
+
+| Rol | Qué puede hacer en el portal y la API |
+| --- | --- |
+| Monitoreador | Registrar inspecciones (app móvil o web) |
+| Supervisor | Registrar, ver indicadores, mapa de focos y listado |
+| Gerencia | Solo lectura: indicadores, mapa y listado (ideal para docentes evaluadores) |
+| Administrador | Todo lo anterior y ver las cuentas de usuario |
 
 ## API
 
@@ -81,9 +91,10 @@ Resultados actuales: [docs/seguridad.md](docs/seguridad.md) y [docs/rendimiento.
 | `POST /api/auth/login` | Devuelve el token JWT | Público |
 | `GET /api/catalogos/ubicaciones` | Bloques, naves, camas y cuadros | Todos los roles |
 | `GET /api/catalogos/plagas` | Plagas y niveles 0 a 4 | Todos los roles |
-| `POST /api/inspecciones/sync` | Lote de hasta 200 inspecciones guardadas sin señal | Todos los roles |
-| `GET /api/inspecciones?bloque=&desde=&limite=` | Listado para el portal y el mapa | Supervisor, administrador |
-| `GET /api/kpi` | Indicadores de los últimos 7 días | Supervisor, administrador |
+| `POST /api/inspecciones/sync` | Lote de hasta 200 inspecciones guardadas sin señal | Monitoreador, supervisor, administrador |
+| `GET /api/inspecciones?bloque=&desde=&limite=` | Listado para el portal y el mapa | Supervisor, gerente, administrador |
+| `GET /api/kpi` | Indicadores de los últimos 7 días | Supervisor, gerente, administrador |
+| `GET /api/usuarios` | Cuentas y último acceso | Administrador |
 
 ## Cómo trabajamos con Git
 

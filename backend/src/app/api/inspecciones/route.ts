@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { exigirRol } from "@/lib/auth";
+import { exigirRol, LECTURA } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { json, validationError } from "@/lib/http";
 
@@ -10,7 +10,7 @@ const Filtros = z.object({
 });
 
 export async function GET(req: Request) {
-  const s = await exigirRol(req, ["supervisor", "administrador"]);
+  const s = await exigirRol(req, LECTURA);
   if (s instanceof Response) return s;
 
   const params = Object.fromEntries(new URL(req.url).searchParams);

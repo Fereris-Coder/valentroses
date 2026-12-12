@@ -1,0 +1,27 @@
+:root { --verde: #2f6b4f; --verde-suave: #e6f0ea; --linea: #e3e0d8; --tinta: #1d2321; --gris: #5d6763; --rojo: #b2445a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fbfaf7; color: var(--tinta); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--verde); }
+.barra { background: var(--verde); color: #fff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.barra strong { font-size: 17px; }
+.barra button { background: transparent; border: 1px solid #fff8; color: #fff; }
+.contenido { max-width: 1100px; margin: 0 auto; padding: 20px; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0 20px; }
+.tarjeta { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
+.tarjeta .valor { font-size: 28px; font-weight: 700; color: var(--verde); }
+.tarjeta .etiqueta { color: var(--gris); font-size: 13px; }
+.panel { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+.panel h2 { margin: 0 0 10px; font-size: 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--linea); }
+th { background: var(--verde-suave); }
+button, .boton { background: var(--verde); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 15px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cfcac0; border-radius: 8px; font: inherit; background: #fff; }
+label { display: block; font-size: 13px; color: var(--gris); margin: 10px 0 4px; }
+.fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.error { color: var(--rojo); margin: 8px 0; }
+.ok { color: var(--verde); margin: 8px 0; }
+.mapa { height: 380px; border-radius: 8px; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--verde-suave); }
+.login { max-width: 380px; margin: 60px auto; }

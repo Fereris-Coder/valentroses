@@ -7,7 +7,7 @@ export default defineConfig({
     globalSetup: ["./tests/global-setup.ts"],
     env: {
       JWT_SECRET: "clave-solo-para-pruebas-con-mas-de-32-caracteres-123",
-      KPI_CACHE_MS: "0",
+
     },
     fileParallelism: false,
     testTimeout: 20_000,
