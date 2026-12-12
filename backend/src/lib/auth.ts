@@ -1,8 +1,11 @@
 import { SignJWT, jwtVerify } from "jose";
 import { error } from "./http";
 
-export type Rol = "monitoreador" | "supervisor" | "administrador";
+export type Rol = "monitoreador" | "supervisor" | "gerente" | "administrador";
 export type Sesion = { id: number; email: string; rol: Rol };
+
+export const TODOS: Rol[] = ["monitoreador", "supervisor", "gerente", "administrador"];
+export const LECTURA: Rol[] = ["supervisor", "gerente", "administrador"];
 
 const ISSUER = "valentroses-api";
 const AUDIENCE = "valentroses-apps";
@@ -34,7 +37,7 @@ export async function leerSesion(req: Request): Promise<Sesion | null> {
       algorithms: ["HS256"],
     });
     const rol = payload.rol as Rol;
-    if (!["monitoreador", "supervisor", "administrador"].includes(rol)) return null;
+    if (!TODOS.includes(rol)) return null;
     return { id: Number(payload.sub), email: String(payload.email), rol };
   } catch {
     return null;
@@ -49,7 +52,6 @@ export async function exigirRol(req: Request, roles: Rol[]): Promise<Sesion | Re
   return s;
 }
 
-export const TODOS: Rol[] = ["monitoreador", "supervisor", "administrador"];
 
 // Limitador de intentos de login en memoria (suficiente para un solo servidor).
 const intentos = new Map<string, { n: number; hasta: number }>();

@@ -31,6 +31,7 @@ export async function migrate(client) {
 // Usuarios de desarrollo. Las claves salen de variables de entorno; los valores por defecto son SOLO para local.
 export const usuariosDev = [
   { email: "admin@valentroses.local", nombre: "Administrador", rol: "administrador", env: "SEED_ADMIN_PASSWORD", def: "Admin#2026dev" },
+  { email: "gerente@valentroses.local", nombre: "Gerencia", rol: "gerente", env: "SEED_GERENTE_PASSWORD", def: "Gerente#2026dev" },
   { email: "supervisor@valentroses.local", nombre: "Supervisor Agronómico", rol: "supervisor", env: "SEED_SUPERVISOR_PASSWORD", def: "Super#2026dev" },
   { email: "monitor@valentroses.local", nombre: "Monitoreador de Campo", rol: "monitoreador", env: "SEED_MONITOR_PASSWORD", def: "Monitor#2026dev" },
 ];
@@ -41,7 +42,7 @@ export async function seed(client) {
     const hash = await bcrypt.hash(process.env[u.env] || u.def, 10);
     await client.query(
       `INSERT INTO usuarios (email, nombre, password_hash, rol) VALUES ($1, $2, $3, $4)
-       ON CONFLICT (email) DO NOTHING`,
+       ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, rol = EXCLUDED.rol`,
       [u.email, u.nombre, hash, u.rol]
     );
   }

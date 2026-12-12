@@ -13,6 +13,7 @@ export function req(path: string, init: RequestInit & { token?: string; ip?: str
 
 export const CREDENCIALES = {
   administrador: { email: "admin@valentroses.local", password: "Admin#2026dev" },
+  gerente: { email: "gerente@valentroses.local", password: "Gerente#2026dev" },
   supervisor: { email: "supervisor@valentroses.local", password: "Super#2026dev" },
   monitoreador: { email: "monitor@valentroses.local", password: "Monitor#2026dev" },
 };

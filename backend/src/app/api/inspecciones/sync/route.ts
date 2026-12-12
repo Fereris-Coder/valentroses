@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { exigirRol, TODOS } from "@/lib/auth";
+import { exigirRol } from "@/lib/auth";
 import { auditar, query } from "@/lib/db";
+import { invalidarKpi } from "@/lib/cache-kpi";
 import { clientIp, error, json, readJson, validationError } from "@/lib/http";
 
 const MAX_LOTE = 200;
@@ -19,7 +20,7 @@ const Inspeccion = z.object({
 const Lote = z.object({ inspecciones: z.array(Inspeccion).min(1).max(MAX_LOTE) });
 
 export async function POST(req: Request) {
-  const s = await exigirRol(req, TODOS);
+  const s = await exigirRol(req, ["monitoreador", "supervisor", "administrador"]);
   if (s instanceof Response) return s;
 
   const body = await readJson(req);
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
       ]
     );
     insertadas = rowCount ?? 0;
+    if (insertadas > 0) invalidarKpi();
   } catch (e) {
     if ((e as { code?: string }).code === "23503") {
       return error(422, "El lote referencia un cuadro o una plaga que no existe; no se guardó nada");

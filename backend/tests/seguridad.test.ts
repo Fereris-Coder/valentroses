@@ -7,6 +7,7 @@ import { POST as sync } from "@/app/api/inspecciones/sync/route";
 import { GET as listar } from "@/app/api/inspecciones/route";
 import { GET as kpi } from "@/app/api/kpi/route";
 import { GET as health } from "@/app/api/health/route";
+import { GET as usuarios } from "@/app/api/usuarios/route";
 import { _reiniciarLimitador, firmarToken } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { CREDENCIALES, inspeccion, req } from "./helpers";
@@ -56,7 +57,7 @@ describe("Autenticación", () => {
       expect((await r.json()).token).toBeUndefined();
     }
     const { rows } = await query("SELECT count(*)::int AS n FROM usuarios");
-    expect(rows[0].n).toBe(3);
+    expect(rows[0].n).toBe(4);
   });
 
   it("bloquea por fuerza bruta tras 5 intentos fallidos desde la misma IP", async () => {
@@ -110,6 +111,25 @@ describe("Control de acceso por rol", () => {
   it("el monitoreador NO puede ver el listado ni los KPI", async () => {
     expect((await listar(req("/api/inspecciones", { token: tokens.monitoreador }))).status).toBe(403);
     expect((await kpi(req("/api/kpi", { token: tokens.monitoreador }))).status).toBe(403);
+  });
+
+  it("el gerente solo lee: ve listado y KPI pero no puede registrar ni ver usuarios", async () => {
+    expect((await listar(req("/api/inspecciones", { token: tokens.gerente }))).status).toBe(200);
+    expect((await kpi(req("/api/kpi", { token: tokens.gerente }))).status).toBe(200);
+    const r = await sync(req("/api/inspecciones/sync", { method: "POST", token: tokens.gerente, body: JSON.stringify({ inspecciones: [inspeccion()] }) }));
+    expect(r.status).toBe(403);
+    expect((await usuarios(req("/api/usuarios", { token: tokens.gerente }))).status).toBe(403);
+  });
+
+  it("solo el administrador ve las cuentas, sin hashes de clave", async () => {
+    for (const rol of ["monitoreador", "supervisor", "gerente"]) {
+      expect((await usuarios(req("/api/usuarios", { token: tokens[rol] }))).status).toBe(403);
+    }
+    const r = await usuarios(req("/api/usuarios", { token: tokens.administrador }));
+    expect(r.status).toBe(200);
+    const body = await r.json();
+    expect(body.usuarios).toHaveLength(4);
+    expect(JSON.stringify(body)).not.toMatch(/password|hash|\$2[aby]\$/);
   });
 
   it("supervisor y administrador sí pueden", async () => {
@@ -179,8 +199,11 @@ describe("Sincronización de inspecciones", () => {
     expect(rows[0]).toEqual({ accion: "sync_inspecciones", rol: "monitoreador" });
   });
 
-  it("los KPI reflejan lo sincronizado", async () => {
+  it("los KPI reflejan lo sincronizado aunque estén en caché", async () => {
+    const antes = (await (await kpi(req("/api/kpi", { token: tokens.supervisor }))).json()).totalInspecciones;
+    await enviar([inspeccion({ nivel: 4 })]);
     const body = await (await kpi(req("/api/kpi", { token: tokens.supervisor }))).json();
+    expect(body.totalInspecciones).toBe(antes + 1);
     expect(body.totalInspecciones).toBeGreaterThanOrEqual(4);
     expect(body.focosNivelAlto).toBeGreaterThanOrEqual(1);
     expect(body.porPlaga).toHaveLength(3);

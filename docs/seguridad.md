@@ -1,13 +1,13 @@
 # Controles de seguridad y pruebas automáticas
 
-Las 21 pruebas automáticas de `backend/tests/` se ejecutan contra un PostgreSQL real con `npm test` y en cada push mediante GitHub Actions. Todas pasaron el 12 de diciembre de 2026.
+Las 23 pruebas automáticas de `backend/tests/` se ejecutan contra un PostgreSQL real con `npm test` y en cada push mediante GitHub Actions. Todas pasaron el 12 de diciembre de 2026.
 
 ## Controles implementados en la API
 
 | Control | Dónde | Qué evita |
 | --- | --- | --- |
 | Autenticación con JWT HS256, emisor y audiencia fijos, vence en 8 h | `src/lib/auth.ts` | Acceso sin sesión y tokens falsificados o reutilizados |
-| Roles: monitoreador, supervisor y administrador | `exigirRol()` en cada ruta | Que un monitoreador vea datos de toda la finca |
+| Roles: monitoreador, supervisor, gerente (solo lectura) y administrador | `exigirRol()` en cada ruta | Que un monitoreador vea datos de toda la finca |
 | Claves con bcrypt (costo 10); el hash nunca se devuelve | `api/auth/login` | Robo de claves si se filtra la base |
 | Mismo mensaje y mismo tiempo de respuesta si el usuario no existe | `api/auth/login` | Descubrir qué correos tienen cuenta |
 | Bloqueo de 15 min tras 5 intentos fallidos por IP y correo | `bloqueado()` / `registrarFallo()` | Fuerza bruta contra las claves |
