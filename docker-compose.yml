@@ -1,0 +1,24 @@
+# PostgreSQL + PostGIS para desarrollo local: docker compose up -d
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: valentroses-db
+    environment:
+      POSTGRES_USER: valentroses
+      POSTGRES_PASSWORD: valentroses_dev
+      POSTGRES_DB: valentroses
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U valentroses"]
+      interval: 5s
+      retries: 10
+    # Límites para emular un servidor pequeño
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+volumes:
+  pgdata:

@@ -1,0 +1,14 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+:root {
+  --ion-color-primary: #2f6b4f;
+  --ion-color-primary-rgb: 47, 107, 79;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #295e45;
+  --ion-color-primary-tint: #447a61;
+}
