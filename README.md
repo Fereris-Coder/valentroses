@@ -5,7 +5,7 @@ Aplicación móvil para el monitoreo fitosanitario, la geolocalización de focos
 **Proyecto Integrador · 7mo semestre de Ingeniería de Software · UNIANDES · Grupo 4**
 Felipe Renato Ricaurte Solis (coordinador) · Angel Stalim Aucancela Tamay · Guido Fernando Rea Valverde · Tutor: Ing. Diego Paul Palma Rivera
 
-Guía visual de ejecución local: https://valentroses-guia-local.vercel.app
+Guía visual de ejecución local: https://valentroses-guia-local.vercel.app · Tareas por sprint: [Issues](https://github.com/Fereris-Coder/valentroses/issues) · Cómo colaborar: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Estado
 
